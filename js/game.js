@@ -6,7 +6,6 @@
   const EPOCH = new Date(2026, 11, 1); // dia #1 do Albumdle (1º de dezembro de 2026, horário local)
   const STORAGE_STATE = "albumdle:state";
   const STORAGE_STATS = "albumdle:stats";
-  const STORAGE_MBID = "albumdle:mbid:";
 
   const ALBUMS = window.ALBUMS;
   const $ = (id) => document.getElementById(id);
@@ -68,48 +67,8 @@
   // Ordem em que os quadrados da capa são revelados, diferente a cada dia.
   const revealOrder = seededShuffle([0, 1, 2, 3, 4, 5], dayNumber * 7919 + 13);
 
-  // ---------- Capas (MusicBrainz + Cover Art Archive) ----------
-
-  const coverCache = new Map();
-  let mbQueue = Promise.resolve();
-
-  // O MusicBrainz pede no máximo 1 requisição por segundo.
-  function mbSearch(album) {
-    const esc = (s) => s.replace(/[\\"]/g, "\\$&");
-    const q = `releasegroup:"${esc(album.title)}" AND artist:"${esc(album.artist)}" AND primarytype:album`;
-    const url = `https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=5&query=${encodeURIComponent(q)}`;
-    const run = () =>
-      fetch(url, { headers: { Accept: "application/json" } })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          const rg = data && data["release-groups"] && data["release-groups"][0];
-          return rg && rg.score >= 80 ? rg.id : null;
-        })
-        .catch(() => null);
-    const p = mbQueue.then(run);
-    mbQueue = p.then(() => new Promise((res) => setTimeout(res, 1100)));
-    return p;
-  }
-
-  function coverUrl(album, size) {
-    const key = `${album.artist}|${album.title}`;
-    if (!coverCache.has(key)) {
-      coverCache.set(key, (async () => {
-        let mbid = album.mbid;
-        if (!mbid) {
-          try { mbid = localStorage.getItem(STORAGE_MBID + key); } catch (e) { /* sem storage */ }
-        }
-        if (!mbid) {
-          mbid = await mbSearch(album);
-          if (mbid) try { localStorage.setItem(STORAGE_MBID + key, mbid); } catch (e) { /* sem storage */ }
-        }
-        return mbid;
-      })());
-    }
-    return coverCache.get(key).then((mbid) =>
-      mbid ? `https://coverartarchive.org/release-group/${mbid}/front-${size}` : null
-    );
-  }
+  // ---------- Capas ----------
+  // Cada álbum tem um link fixo da capa (window.coverUrl, em albums.js).
 
   function thumbPlaceholder(album) {
     let h = 0;
@@ -125,14 +84,11 @@
   function makeThumb(album, extraClass) {
     const ph = thumbPlaceholder(album);
     if (extraClass) ph.classList.add(extraClass);
-    coverUrl(album, 250).then((url) => {
-      if (!url) return;
-      const img = new Image();
-      img.className = ph.className;
-      img.alt = "";
-      img.onload = () => ph.replaceWith(img);
-      img.src = url;
-    });
+    const img = new Image();
+    img.className = ph.className;
+    img.alt = "";
+    img.onload = () => ph.replaceWith(img);
+    img.src = window.coverUrl(album, 250);
     return ph;
   }
 
@@ -271,8 +227,9 @@
 
     row.appendChild(cell("", escapeHtml(g.genre), r.genre));
     row.appendChild(cell("", `<span class="big">${g.year}</span>${r.yearArrow ? `<span class="arrow">${r.yearArrow}</span>` : ""}`, r.year));
-    const flag = (window.COUNTRIES[g.country] || {}).flag || "";
-    row.appendChild(cell("", `<span class="big">${flag}</span>${escapeHtml(g.country)}`, r.country));
+    const code = (window.COUNTRIES[g.country] || {}).code;
+    const flag = code ? `<img class="flag" src="https://flagcdn.com/w40/${code}.png" alt="" onerror="this.remove()">` : "";
+    row.appendChild(cell("", `${flag}${escapeHtml(g.country)}`, r.country));
     row.appendChild(cell("", escapeHtml(g.artist), r.artist));
 
     if (!animate) row.querySelectorAll(".cell").forEach((c) => (c.style.animation = "none"));
@@ -450,14 +407,12 @@
 
   // ---------- Início ----------
 
-  coverUrl(answer, 500).then((url) => {
+  (function loadCover() {
     const img = $("cover-img");
-    const fail = () => { img.hidden = true; $("cover-fallback").hidden = false; };
-    if (!url) return fail();
     img.onload = () => { img.hidden = false; };
-    img.onerror = fail;
-    img.src = url;
-  });
+    img.onerror = () => { img.hidden = true; $("cover-fallback").hidden = false; };
+    img.src = window.coverUrl(answer, 500);
+  })();
 
   renderAll();
   try {
