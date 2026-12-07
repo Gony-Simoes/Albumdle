@@ -38,3 +38,7 @@ Adicione uma linha no fim de `window.ALBUMS` (`js/albums.js`); o comentário no 
 ## Publicar no GitHub Pages
 
 Em **Settings → Pages**, escolha "Deploy from a branch", branch `main`, pasta `/ (root)`.
+
+## Ao publicar mudanças
+
+O GitHub Pages deixa o navegador guardar o CSS e o JS por alguns minutos. Para ninguém ficar com a versão velha, aumente o número `?v=` nos três links do `index.html` (`style.css`, `js/albums.js`, `js/game.js`) sempre que mudar algum desses arquivos.
