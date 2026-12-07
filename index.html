@@ -15,6 +15,10 @@
   </header>
 
   <main>
+    <nav class="modes" aria-label="Modo de jogo">
+      <button class="mode-tab" data-mode="diario">Diário</button>
+      <button class="mode-tab" data-mode="infinito">Infinito ∞</button>
+    </nav>
     <p class="day-label" id="day-label"></p>
 
     <div class="cover" id="cover" aria-label="Capa do álbum do dia">
@@ -63,12 +67,13 @@
       <li><b>País</b>: verde se for igual, amarelo se for do mesmo continente.</li>
       <li><b>Artista</b>: verde se for o mesmo, amarelo se tiver alguém em comum.</li>
     </ul>
-    <p>Um álbum novo todo dia, à meia-noite.</p>
+    <p><b>Diário</b>: um álbum novo todo dia, à meia-noite, igual para todo mundo.</p>
+    <p><b>Infinito ∞</b>: jogue quantos álbuns quiser, um atrás do outro, sem repetir até passar pela lista inteira.</p>
     <form method="dialog"><button class="btn">Bora!</button></form>
   </dialog>
 
   <dialog id="stats-dialog">
-    <h2>Estatísticas</h2>
+    <h2 id="stats-title">Estatísticas</h2>
     <div class="stats" id="stats"></div>
     <form method="dialog"><button class="btn">Fechar</button></form>
   </dialog>

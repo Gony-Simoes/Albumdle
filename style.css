@@ -243,3 +243,26 @@ dialog form { text-align: center; margin-top: 12px; }
 }
 
 .flag { width: 28px; height: auto; border-radius: 3px; margin-bottom: 4px; }
+
+/* Modos */
+.modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--tile-border);
+}
+.mode-tab {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.mode-tab.active { background: var(--yellow-bg); color: var(--yellow-text); font-weight: bold; }
+.btn-ghost { background: transparent; border-color: var(--tile-border); color: var(--text); margin-left: 6px; }
+.tiles.instant .tile { transition: none; }

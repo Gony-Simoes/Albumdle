@@ -21,6 +21,8 @@ Cada palpite mostra 4 dicas comparadas com o álbum certo:
 python3 -m http.server 8000
 ```
 
+O jogo tem dois modos: **Diário** (um álbum por dia, igual para todo mundo) e **Infinito ∞** (álbuns aleatórios seguidos, sem repetir até passar pela lista toda, com estatísticas separadas).
+
 Para testar outro dia: `index.html?dia=2026-12-25`.
 
 ## Como funciona
