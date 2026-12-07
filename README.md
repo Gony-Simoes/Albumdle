@@ -1,0 +1,38 @@
+# Albumdle
+
+Adivinhe o álbum do dia pela capa.
+
+A capa começa escondida por 6 quadrados pretos. A cada palpite errado, um quadrado é revelado. São 7 tentativas: na 7ª você vê a capa inteira.
+
+Cada palpite mostra 4 dicas comparadas com o álbum certo:
+
+| Dica | Verde | Amarelo |
+|---|---|---|
+| Gênero | mesmo gênero | gênero parecido (mesma família ou estilo em comum) |
+| Ano | mesmo ano | até 5 anos de diferença; a seta ↑↓ indica se o ano certo é maior ou menor |
+| País | mesmo país | mesmo continente |
+| Artista | mesmo artista | alguém em comum (ex.: colaborações) |
+
+## Como rodar
+
+É um site estático, sem servidor e sem build. Abra `index.html` no navegador, ou sirva a pasta:
+
+```sh
+python3 -m http.server 8000
+```
+
+Para testar outro dia: `index.html?dia=2026-12-25`.
+
+## Como funciona
+
+- **Álbum do dia**: a lista em `js/albums.js` é embaralhada com uma semente fixa e percorrida em ordem, um álbum por dia (horário local do jogador). Todo mundo vê o mesmo álbum no mesmo dia.
+- **Capas**: vêm do [Cover Art Archive](https://coverartarchive.org), usando o ID do álbum no [MusicBrainz](https://musicbrainz.org). Se um álbum não tem `mbid`, o jogo busca no MusicBrainz ao carregar e guarda o resultado no navegador. Para deixar fixo, rode `node scripts/fill-mbids.mjs --write`.
+- **Progresso e estatísticas**: ficam no `localStorage` do navegador.
+
+## Adicionar álbuns
+
+Adicione uma linha em `window.ALBUMS` (`js/albums.js`). O gênero principal precisa estar em `GENRE_FAMILY` e o país em `COUNTRIES`. Por enquanto, adicionar álbuns muda a ordem de todos os dias (inclusive o de hoje).
+
+## Publicar no GitHub Pages
+
+Em **Settings → Pages**, escolha "Deploy from a branch", branch `main`, pasta `/ (root)`.
