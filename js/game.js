@@ -6,6 +6,9 @@
   const EPOCH = new Date(2026, 11, 1); // dia #1 do Albumdle (1º de dezembro de 2026, horário local)
   const STORAGE_STATE = "albumdle:state";
   const STORAGE_STATS = "albumdle:stats";
+  const STORAGE_INF = "albumdle:infinite";
+  const STORAGE_INF_STATS = "albumdle:stats-infinite";
+  const STORAGE_MODE = "albumdle:mode";
 
   const ALBUMS = window.ALBUMS;
   const $ = (id) => document.getElementById(id);
@@ -62,10 +65,15 @@
   // A lista é embaralhada uma vez (semente fixa) e percorrida em ordem, um álbum por dia.
   const order = seededShuffle(ALBUMS.map((_, i) => i), 20261201);
   const cycle = ((dayNumber - 1) % order.length + order.length) % order.length;
-  const answerIndex = order[cycle];
-  const answer = ALBUMS[answerIndex];
+  const dailyAnswer = ALBUMS[order[cycle]];
   // Ordem em que os quadrados da capa são revelados, diferente a cada dia.
-  const revealOrder = seededShuffle([0, 1, 2, 3, 4, 5], dayNumber * 7919 + 13);
+  const dailyReveal = seededShuffle([0, 1, 2, 3, 4, 5], dayNumber * 7919 + 13);
+
+  // Modo atual ("diario" ou "infinito") e o álbum da partida em andamento.
+  let mode = "diario";
+  try { if (localStorage.getItem(STORAGE_MODE) === "infinito") mode = "infinito"; } catch (e) { /* ignora */ }
+  let answer = dailyAnswer;
+  let revealOrder = dailyReveal;
 
   // ---------- Capas ----------
   // Cada álbum tem um link fixo da capa (window.coverUrl, em albums.js).
@@ -94,7 +102,50 @@
 
   // ---------- Estado salvo ----------
 
+  const albumKey = (a) => `${a.artist}|${a.title}`;
+  const albumIndex = (k) => ALBUMS.findIndex((a) => albumKey(a) === k);
+
+  function shuffled(arr) {
+    return seededShuffle(arr, Math.floor(Math.random() * 2 ** 31));
+  }
+
+  // ---------- Modo infinito ----------
+  // Álbuns aleatórios, um atrás do outro. A fila embaralhada garante que nenhum
+  // álbum se repete até a lista inteira ter saído.
+
+  let inf = null; // { queue: [chaves], answer: chave, reveal: [...], round: n }
+
+  function loadInfinite() {
+    try { inf = JSON.parse(localStorage.getItem(STORAGE_INF)); } catch (e) { inf = null; }
+    if (!inf || albumIndex(inf.answer) < 0) { inf = { queue: [], round: 0, guesses: [], status: "playing" }; nextRound(); saveInfinite0(); }
+  }
+
+  function nextRound() {
+    let queue = (inf.queue || []).filter((k) => albumIndex(k) >= 0 && k !== inf.answer);
+    if (!queue.length) queue = shuffled(ALBUMS.map(albumKey)).filter((k) => k !== inf.answer);
+    inf.answer = queue.shift();
+    inf.queue = queue;
+    inf.reveal = shuffled([0, 1, 2, 3, 4, 5]);
+    inf.round = (inf.round || 0) + 1;
+    inf.guesses = [];
+    inf.status = "playing";
+  }
+
+  function saveInfinite() {
+    inf.guesses = state.guesses.map((i) => albumKey(ALBUMS[i]));
+    inf.status = state.status;
+    try { localStorage.setItem(STORAGE_INF, JSON.stringify(inf)); } catch (e) { /* ignora */ }
+  }
+
   function loadState() {
+    if (mode === "infinito") {
+      loadInfinite();
+      answer = ALBUMS[albumIndex(inf.answer)];
+      revealOrder = inf.reveal;
+      return { guesses: inf.guesses.map(albumIndex).filter((i) => i >= 0), status: inf.status };
+    }
+    answer = dailyAnswer;
+    revealOrder = dailyReveal;
     try {
       const s = JSON.parse(localStorage.getItem(STORAGE_STATE));
       if (s && s.date === dateKey(day) && Array.isArray(s.guesses)) {
@@ -109,6 +160,7 @@
   }
 
   function saveState() {
+    if (mode === "infinito") { saveInfinite(); return; }
     try {
       localStorage.setItem(STORAGE_STATE, JSON.stringify({
         date: dateKey(day),
@@ -120,13 +172,14 @@
 
   function loadStats() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_STATS)) || null;
+      return JSON.parse(localStorage.getItem(mode === "infinito" ? STORAGE_INF_STATS : STORAGE_STATS)) || null;
     } catch (e) { return null; }
   }
 
   function recordResult(won, attempts) {
     const s = loadStats() || { played: 0, wins: 0, streak: 0, best: 0, last: null, dist: {} };
-    if (s.last === dateKey(day)) return;
+    const tag = mode === "infinito" ? `inf-${inf.round}` : dateKey(day);
+    if (s.last === tag) return;
     s.played++;
     if (won) {
       s.wins++;
@@ -136,8 +189,8 @@
     } else {
       s.streak = 0;
     }
-    s.last = dateKey(day);
-    try { localStorage.setItem(STORAGE_STATS, JSON.stringify(s)); } catch (e) { /* ignora */ }
+    s.last = tag;
+    try { localStorage.setItem(mode === "infinito" ? STORAGE_INF_STATS : STORAGE_STATS, JSON.stringify(s)); } catch (e) { /* ignora */ }
   }
 
   // ---------- Comparação das dicas ----------
@@ -173,7 +226,7 @@
 
   // ---------- Renderização ----------
 
-  let state = loadState();
+  let state = { guesses: [], status: "playing" };
 
   function revealedCount() {
     if (state.status !== "playing") return TILE_COUNT;
@@ -250,7 +303,8 @@
       return [r.genre, r.year, r.country, r.artist].map((c) => emoji[c]).join("") + (r.album === "green" ? " 💿" : "");
     });
     const score = state.status === "won" ? state.guesses.length : "X";
-    return `Albumdle #${dayNumber} ${score}/${MAX_ATTEMPTS}\n${lines.join("\n")}\n${location.origin}${location.pathname}`;
+    const title = mode === "infinito" ? "Albumdle ∞" : `Albumdle #${dayNumber}`;
+    return `${title} ${score}/${MAX_ATTEMPTS}\n${lines.join("\n")}\n${location.origin}${location.pathname}`;
   }
 
   function renderResult() {
@@ -263,8 +317,12 @@
       <h2>${won ? "Acertou! 🎉" : "Não foi dessa vez"}</h2>
       <p>${won ? `Você acertou em ${state.guesses.length} de ${MAX_ATTEMPTS} tentativas.` : "O álbum era:"}</p>
       <p><b style="color:var(--text)">${escapeHtml(answer.title)}</b> · ${escapeHtml(answer.artist)} (${answer.year})</p>
-      <button class="btn" id="share-btn">Compartilhar resultado</button>
-      <p style="margin-top:10px">Volte amanhã para um novo álbum.</p>`;
+      ${mode === "infinito"
+        ? `<button class="btn" id="next-btn">Próximo álbum →</button>
+           <button class="btn btn-ghost" id="share-btn">Compartilhar</button>`
+        : `<button class="btn" id="share-btn">Compartilhar resultado</button>
+           <p style="margin-top:10px">Volte amanhã para um novo álbum, ou jogue no modo infinito.</p>`}`;
+    if (mode === "infinito") $("next-btn").onclick = () => { nextRound(); saveInfinite0(); startGame(); $("guess-input").focus(); };
     $("share-btn").onclick = async () => {
       const text = shareText();
       try {
@@ -282,7 +340,10 @@
   }
 
   function renderAll() {
-    $("day-label").textContent = `ÁLBUM DO DIA #${dayNumber}`;
+    $("day-label").textContent = mode === "infinito"
+      ? `MODO INFINITO · ÁLBUM ${inf.round}`
+      : `ÁLBUM DO DIA #${dayNumber}`;
+    document.querySelectorAll(".mode-tab").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
     renderTiles();
     renderAttempts();
     renderBoard();
@@ -394,6 +455,7 @@
 
   function renderStats() {
     const s = loadStats() || { played: 0, wins: 0, streak: 0, best: 0 };
+    $("stats-title").textContent = mode === "infinito" ? "Estatísticas · modo infinito" : "Estatísticas · modo diário";
     const pct = s.played ? Math.round((s.wins / s.played) * 100) : 0;
     $("stats").innerHTML = `
       <div><b>${s.played}</b><small>jogos</small></div>
@@ -407,14 +469,44 @@
 
   // ---------- Início ----------
 
-  (function loadCover() {
+  function saveInfinite0() {
+    try { localStorage.setItem(STORAGE_INF, JSON.stringify(inf)); } catch (e) { /* ignora */ }
+  }
+
+  function loadCover() {
     const img = $("cover-img");
+    img.hidden = true;
+    $("cover-fallback").hidden = true;
     img.onload = () => { img.hidden = false; };
     img.onerror = () => { img.hidden = true; $("cover-fallback").hidden = false; };
     img.src = window.coverUrl(answer, 500);
-  })();
+  }
 
-  renderAll();
+  // Começa (ou recomeça) a partida do modo atual.
+  function startGame() {
+    state = loadState();
+    // cobre a capa na hora, sem a animação, para a capa nova não aparecer
+    const tiles = $("tiles");
+    tiles.classList.add("instant");
+    renderAll();
+    void tiles.offsetWidth;
+    tiles.classList.remove("instant");
+    loadCover();
+    msg("");
+    input.value = "";
+    hideSuggestions();
+  }
+
+  document.querySelectorAll(".mode-tab").forEach((b) => {
+    b.onclick = () => {
+      if (b.dataset.mode === mode) return;
+      mode = b.dataset.mode;
+      try { localStorage.setItem(STORAGE_MODE, mode); } catch (e) { /* ignora */ }
+      startGame();
+    };
+  });
+
+  startGame();
   try {
     if (!localStorage.getItem("albumdle:seen-help")) {
       localStorage.setItem("albumdle:seen-help", "1");
