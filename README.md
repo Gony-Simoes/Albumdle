@@ -26,12 +26,12 @@ Para testar outro dia: `index.html?dia=2026-12-25`.
 ## Como funciona
 
 - **Álbum do dia**: a lista em `js/albums.js` é embaralhada com uma semente fixa e percorrida em ordem, um álbum por dia (horário local do jogador). Todo mundo vê o mesmo álbum no mesmo dia.
-- **Capas**: vêm do [Cover Art Archive](https://coverartarchive.org), usando o ID do álbum no [MusicBrainz](https://musicbrainz.org). Se um álbum não tem `mbid`, o jogo busca no MusicBrainz ao carregar e guarda o resultado no navegador. Para deixar fixo, rode `node scripts/fill-mbids.mjs --write`.
+- **Capas**: cada álbum em `js/albums.js` tem o `mbid`, o ID do álbum no [MusicBrainz](https://musicbrainz.org). O jogo monta com ele o link fixo da capa no [Cover Art Archive](https://coverartarchive.org), sem nenhuma busca na hora.
 - **Progresso e estatísticas**: ficam no `localStorage` do navegador.
 
 ## Adicionar álbuns
 
-Adicione uma linha em `window.ALBUMS` (`js/albums.js`). O gênero principal precisa estar em `GENRE_FAMILY` e o país em `COUNTRIES`. Por enquanto, adicionar álbuns muda a ordem de todos os dias (inclusive o de hoje).
+Adicione uma linha em `window.ALBUMS` (`js/albums.js`). O gênero principal precisa estar em `GENRE_FAMILY` e o país em `COUNTRIES`. Para o `mbid`, procure o álbum no MusicBrainz e copie o código do fim do link `musicbrainz.org/release-group/...`. Por enquanto, adicionar álbuns muda a ordem de todos os dias (inclusive o de hoje).
 
 ## Publicar no GitHub Pages
 

@@ -16,6 +16,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -74,6 +75,7 @@ main {
 .cover-fallback {
   display: flex; align-items: center; justify-content: center;
   color: #ffffffaa; font-size: 13px;
+  text-align: center; padding: 0 12px;
 }
 .tiles {
   position: absolute; inset: 0;
@@ -239,3 +241,5 @@ dialog form { text-align: center; margin-top: 12px; }
   .cell.album .thumb { width: 36px; height: 36px; }
   .board-head { font-size: 9px; }
 }
+
+.flag { width: 28px; height: auto; border-radius: 3px; margin-bottom: 4px; }
