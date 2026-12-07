@@ -2,7 +2,7 @@
   "use strict";
 
   const MAX_ATTEMPTS = 6;      // começa com 1 quadrado; a 6ª tentativa vê a capa inteira
-  const MAX_HINTS = 3;         // artista, tamanho do nome, primeiras letras
+  const MAX_HINTS = 2;         // tamanho do nome, primeiras letras
   const TILE_COUNT = 6;
   const EPOCH = new Date(2026, 11, 1); // dia #1 do Albumdle (1º de dezembro de 2026, horário local)
   const STORAGE_STATE = "albumdle:state";
@@ -145,7 +145,7 @@
       loadInfinite();
       answer = ALBUMS[albumIndex(inf.answer)];
       revealOrder = inf.reveal;
-      return fixState({ guesses: inf.guesses.map(albumIndex).filter((i) => i >= 0), status: inf.status, hints: inf.hints || 0 });
+      return fixState({ guesses: inf.guesses.map(albumIndex).filter((i) => i >= 0), status: inf.status, hints: Math.min(inf.hints || 0, MAX_HINTS) });
     }
     answer = dailyAnswer;
     revealOrder = dailyReveal;
@@ -156,7 +156,7 @@
         const guesses = s.guesses
           .map((k) => ALBUMS.findIndex((a) => `${a.artist}|${a.title}` === k))
           .filter((i) => i >= 0);
-        return fixState({ guesses, status: s.status || "playing", hints: s.hints || 0 });
+        return fixState({ guesses, status: s.status || "playing", hints: Math.min(s.hints || 0, MAX_HINTS) });
       }
     } catch (e) { /* ignora */ }
     return { guesses: [], status: "playing", hints: 0 };
@@ -386,8 +386,8 @@
   function msg(text) { $("form-msg").textContent = text; }
 
   // ---------- Dica ----------
-  // 1ª: o artista. 2ª: o tamanho do nome do álbum (uma barra por letra).
-  // 3ª: a primeira letra de cada palavra.
+  // 1ª: o tamanho do nome do álbum (uma barra por letra).
+  // 2ª: a primeira letra de cada palavra.
 
   function titleShape(title, showFirst) {
     return title.split(" ").map((word) => {
@@ -410,8 +410,7 @@
     btn.disabled = state.hints >= MAX_HINTS;
     btn.textContent = state.hints >= MAX_HINTS ? "💡 Sem mais dicas" : `💡 Dica (${MAX_HINTS - state.hints})`;
     const parts = [];
-    if (!over && state.hints >= 1) parts.push(`<div>Artista: <b>${escapeHtml(answer.artist)}</b></div>`);
-    if (!over && state.hints >= 2) parts.push(`<div class="shape" aria-label="Nome do álbum">${titleShape(answer.title, state.hints >= 3)}</div>`);
+    if (!over && state.hints >= 1) parts.push(`<div class="shape" aria-label="Nome do álbum">${titleShape(answer.title, state.hints >= 2)}</div>`);
     box.innerHTML = parts.join("");
     box.hidden = !parts.length;
   }
