@@ -2,7 +2,6 @@
   "use strict";
 
   const MAX_ATTEMPTS = 6;      // começa com 1 quadrado; a 6ª tentativa vê a capa inteira
-  const MAX_HINTS = 2;         // tamanho do nome, primeiras letras
   const TILE_COUNT = 6;
   const EPOCH = new Date(2026, 11, 1); // dia #1 do Albumdle (1º de dezembro de 2026, horário local)
   const STORAGE_STATE = "albumdle:state";
@@ -129,14 +128,12 @@
     inf.reveal = shuffled([0, 1, 2, 3, 4, 5]);
     inf.round = (inf.round || 0) + 1;
     inf.guesses = [];
-    inf.hints = 0;
     inf.status = "playing";
   }
 
   function saveInfinite() {
     inf.guesses = state.guesses.map((i) => albumKey(ALBUMS[i]));
     inf.status = state.status;
-    inf.hints = state.hints;
     try { localStorage.setItem(STORAGE_INF, JSON.stringify(inf)); } catch (e) { /* ignora */ }
   }
 
@@ -145,7 +142,7 @@
       loadInfinite();
       answer = ALBUMS[albumIndex(inf.answer)];
       revealOrder = inf.reveal;
-      return fixState({ guesses: inf.guesses.map(albumIndex).filter((i) => i >= 0), status: inf.status, hints: Math.min(inf.hints || 0, MAX_HINTS) });
+      return fixState({ guesses: inf.guesses.map(albumIndex).filter((i) => i >= 0), status: inf.status });
     }
     answer = dailyAnswer;
     revealOrder = dailyReveal;
@@ -156,10 +153,10 @@
         const guesses = s.guesses
           .map((k) => ALBUMS.findIndex((a) => `${a.artist}|${a.title}` === k))
           .filter((i) => i >= 0);
-        return fixState({ guesses, status: s.status || "playing", hints: Math.min(s.hints || 0, MAX_HINTS) });
+        return fixState({ guesses, status: s.status || "playing" });
       }
     } catch (e) { /* ignora */ }
-    return { guesses: [], status: "playing", hints: 0 };
+    return { guesses: [], status: "playing" };
   }
 
   // Partida salva quando ainda eram 7 tentativas: com 6 ou mais palpites, acabou.
@@ -175,7 +172,6 @@
         date: dateKey(day),
         guesses: state.guesses.map((i) => `${ALBUMS[i].artist}|${ALBUMS[i].title}`),
         status: state.status,
-        hints: state.hints,
       }));
     } catch (e) { /* ignora */ }
   }
@@ -236,7 +232,7 @@
 
   // ---------- Renderização ----------
 
-  let state = { guesses: [], status: "playing", hints: 0 };
+  let state = { guesses: [], status: "playing" };
 
   function revealedCount() {
     if (state.status !== "playing") return TILE_COUNT;
@@ -314,8 +310,7 @@
     });
     const score = state.status === "won" ? state.guesses.length : "X";
     const title = mode === "infinito" ? "Albumdle ∞" : `Albumdle #${dayNumber}`;
-    const hints = state.hints ? ` 💡${state.hints}` : "";
-    return `${title} ${score}/${MAX_ATTEMPTS}${hints}\n${lines.join("\n")}\n${location.origin}${location.pathname}`;
+    return `${title} ${score}/${MAX_ATTEMPTS}\n${lines.join("\n")}\n${location.origin}${location.pathname}`;
   }
 
   function renderResult() {
@@ -357,7 +352,6 @@
     document.querySelectorAll(".mode-tab").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
     renderTiles();
     renderAttempts();
-    renderHint();
     renderBoard();
     renderResult();
     renderForm();
@@ -377,7 +371,6 @@
     $("rows").prepend(renderRow(i, true));
     renderTiles();
     renderAttempts();
-    renderHint();
     renderResult();
     renderForm();
     msg("");
@@ -385,42 +378,6 @@
 
   function msg(text) { $("form-msg").textContent = text; }
 
-  // ---------- Dica ----------
-  // 1ª: o tamanho do nome do álbum (uma barra por letra).
-  // 2ª: a primeira letra de cada palavra.
-
-  function titleShape(title, showFirst) {
-    return title.split(" ").map((word) => {
-      let first = true;
-      const chars = [...word].map((c) => {
-        if (!/[\p{L}\p{N}]/u.test(c)) return `<span class="ch sym">${escapeHtml(c)}</span>`;
-        const show = showFirst && first;
-        first = false;
-        return `<span class="ch">${show ? escapeHtml(c.toUpperCase()) : ""}</span>`;
-      }).join("");
-      return `<span class="word">${chars}</span>`;
-    }).join("");
-  }
-
-  function renderHint() {
-    const btn = $("hint-btn");
-    const box = $("hint");
-    const over = state.status !== "playing";
-    btn.hidden = over;
-    btn.disabled = state.hints >= MAX_HINTS;
-    btn.textContent = state.hints >= MAX_HINTS ? "💡 Sem mais dicas" : `💡 Dica (${MAX_HINTS - state.hints})`;
-    const parts = [];
-    if (!over && state.hints >= 1) parts.push(`<div class="shape" aria-label="Nome do álbum">${titleShape(answer.title, state.hints >= 2)}</div>`);
-    box.innerHTML = parts.join("");
-    box.hidden = !parts.length;
-  }
-
-  $("hint-btn").onclick = () => {
-    if (state.status !== "playing" || state.hints >= MAX_HINTS) return;
-    state.hints++;
-    saveState();
-    renderHint();
-  };
 
   // ---------- Autocomplete ----------
 

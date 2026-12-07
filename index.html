@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Albumdle: adivinhe o álbum pela capa</title>
   <meta name="description" content="Adivinhe o álbum do dia pela capa. A cada erro, um pedaço da capa aparece.">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <header class="topbar">
@@ -28,9 +28,6 @@
     </div>
 
     <p class="attempts" id="attempts"></p>
-
-    <button type="button" class="btn btn-ghost hint-btn" id="hint-btn">💡 Dica</button>
-    <div class="hint" id="hint" hidden></div>
 
     <form class="guess-form" id="guess-form" autocomplete="off">
       <div class="search">
@@ -63,7 +60,6 @@
     <h2>Como jogar</h2>
     <p>Descubra o álbum do dia em até <b>6 tentativas</b>.</p>
     <p>A capa é dividida em 6 quadrados e começa com um deles à mostra. A cada palpite errado, mais um quadrado é revelado. Na 6ª tentativa você vê a capa inteira.</p>
-    <p>Travou? O botão <b>💡 Dica</b> mostra, a cada toque: o tamanho do nome do álbum (uma barra por letra) e depois a primeira letra de cada palavra.</p>
     <p>Cada palpite mostra dicas comparando com o álbum certo:</p>
     <ul>
       <li><b>Gênero</b>: verde se for igual, amarelo se for parecido.</li>
@@ -82,7 +78,7 @@
     <form method="dialog"><button class="btn">Fechar</button></form>
   </dialog>
 
-  <script src="js/albums.js?v=7"></script>
-  <script src="js/game.js?v=7"></script>
+  <script src="js/albums.js?v=8"></script>
+  <script src="js/game.js?v=8"></script>
 </body>
 </html>

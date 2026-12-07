@@ -4,8 +4,6 @@ Adivinhe o álbum do dia pela capa.
 
 A capa é dividida em 6 quadrados e começa com um deles à mostra. A cada palpite errado, mais um quadrado é revelado. São 6 tentativas: na 6ª você vê a capa inteira.
 
-O botão **💡 Dica** ajuda em até 2 passos: mostra o tamanho do nome do álbum (uma barra por letra) e depois a primeira letra de cada palavra.
-
 Cada palpite mostra 4 dicas comparadas com o álbum certo:
 
 | Dica | Verde | Amarelo |
