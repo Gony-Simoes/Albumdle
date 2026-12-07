@@ -149,7 +149,7 @@
     const gSet = new Set([guess.genre, ...guess.genres]);
     const aSet = new Set([answer.genre, ...answer.genres]);
     const overlap = [...gSet].some((g) => aSet.has(g));
-    const sameFamily = window.GENRE_FAMILY[guess.genre] && window.GENRE_FAMILY[guess.genre] === window.GENRE_FAMILY[answer.genre];
+    const sameFamily = window.genreFamily(guess.genre) === window.genreFamily(answer.genre);
     res.genre = guess.genre === answer.genre ? "green" : overlap || sameFamily ? "yellow" : "gray";
 
     // Ano
@@ -227,9 +227,9 @@
 
     row.appendChild(cell("", escapeHtml(g.genre), r.genre));
     row.appendChild(cell("", `<span class="big">${g.year}</span>${r.yearArrow ? `<span class="arrow">${r.yearArrow}</span>` : ""}`, r.year));
-    const code = (window.COUNTRIES[g.country] || {}).code;
-    const flag = code ? `<img class="flag" src="https://flagcdn.com/w40/${code}.png" alt="" onerror="this.remove()">` : "";
-    row.appendChild(cell("", `${flag}${escapeHtml(g.country)}`, r.country));
+    const country = window.COUNTRIES[g.country] || { name: g.country };
+    const flag = `<img class="flag" src="https://flagcdn.com/w40/${g.country.toLowerCase()}.png" alt="" onerror="this.remove()">`;
+    row.appendChild(cell("", `${flag}${escapeHtml(country.name)}`, r.country));
     row.appendChild(cell("", escapeHtml(g.artist), r.artist));
 
     if (!animate) row.querySelectorAll(".cell").forEach((c) => (c.style.animation = "none"));

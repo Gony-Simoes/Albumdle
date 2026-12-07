@@ -31,7 +31,7 @@ Para testar outro dia: `index.html?dia=2026-12-25`.
 
 ## Adicionar álbuns
 
-Adicione uma linha em `window.ALBUMS` (`js/albums.js`). O gênero principal precisa estar em `GENRE_FAMILY` e o país em `COUNTRIES`. Para o `mbid`, procure o álbum no MusicBrainz e copie o código do fim do link `musicbrainz.org/release-group/...`. Por enquanto, adicionar álbuns muda a ordem de todos os dias (inclusive o de hoje).
+Adicione uma linha no fim de `window.ALBUMS` (`js/albums.js`); o comentário no topo do arquivo explica cada campo. O país é o código ISO (`US`, `BR`…) e precisa estar em `COUNTRIES`. A família do gênero (para a dica amarela) sai do nome do gênero, em `genreFamily`. Para o `mbid`, procure o álbum no MusicBrainz e copie o código do fim do link `musicbrainz.org/release-group/...`. Por enquanto, adicionar álbuns muda a ordem de todos os dias (inclusive o de hoje).
 
 ## Publicar no GitHub Pages
 
