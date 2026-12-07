@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Albumdle: adivinhe o álbum pela capa</title>
+  <meta name="description" content="Adivinhe o álbum do dia pela capa. A cada erro, um pedaço da capa aparece.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="help-btn" aria-label="Como jogar">?</button>
+    <h1>ALBUM<span>DLE</span></h1>
+    <button class="icon-btn" id="stats-btn" aria-label="Estatísticas">▤</button>
+  </header>
+
+  <main>
+    <p class="day-label" id="day-label"></p>
+
+    <div class="cover" id="cover" aria-label="Capa do álbum do dia">
+      <img id="cover-img" alt="" hidden>
+      <div class="cover-fallback" id="cover-fallback" hidden>capa indisponível</div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+
+    <p class="attempts" id="attempts"></p>
+
+    <form class="guess-form" id="guess-form" autocomplete="off">
+      <div class="search">
+        <input id="guess-input" type="text" placeholder="Digite o nome do álbum ou artista…"
+               role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
+        <ul class="suggestions" id="suggestions" role="listbox" hidden></ul>
+      </div>
+      <button type="submit" class="btn" id="guess-btn">Chutar</button>
+    </form>
+    <p class="form-msg" id="form-msg" role="status"></p>
+
+    <div class="result" id="result" hidden></div>
+
+    <section class="board" aria-label="Seus palpites">
+      <div class="board-head">
+        <span>Álbum</span><span>Gênero</span><span>Ano</span><span>País</span><span>Artista</span>
+      </div>
+      <div id="rows"></div>
+    </section>
+
+    <div class="legend">
+      <span><i class="sw sw-green"></i>certo</span>
+      <span><i class="sw sw-yellow"></i>perto</span>
+      <span><i class="sw sw-gray"></i>errado</span>
+      <span>↑↓ o ano certo é maior/menor</span>
+    </div>
+  </main>
+
+  <dialog id="help-dialog">
+    <h2>Como jogar</h2>
+    <p>Descubra o álbum do dia em até <b>7 tentativas</b>.</p>
+    <p>A capa começa escondida por 6 quadrados pretos. A cada palpite errado, um quadrado é revelado. Na 7ª tentativa você vê a capa inteira.</p>
+    <p>Cada palpite mostra dicas comparando com o álbum certo:</p>
+    <ul>
+      <li><b>Gênero</b>: verde se for igual, amarelo se for parecido.</li>
+      <li><b>Ano</b>: verde se for igual, amarelo se estiver a até 5 anos. A seta diz se o ano certo é maior ↑ ou menor ↓.</li>
+      <li><b>País</b>: verde se for igual, amarelo se for do mesmo continente.</li>
+      <li><b>Artista</b>: verde se for o mesmo, amarelo se tiver alguém em comum.</li>
+    </ul>
+    <p>Um álbum novo todo dia, à meia-noite.</p>
+    <form method="dialog"><button class="btn">Bora!</button></form>
+  </dialog>
+
+  <dialog id="stats-dialog">
+    <h2>Estatísticas</h2>
+    <div class="stats" id="stats"></div>
+    <form method="dialog"><button class="btn">Fechar</button></form>
+  </dialog>
+
+  <script src="js/albums.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
