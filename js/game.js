@@ -239,7 +239,21 @@
     return Math.min(state.guesses.length + 1, TILE_COUNT);
   }
 
+  // Áreas com texto na capa (nome do artista ou do álbum) ficam borradas
+  // enquanto a partida está em andamento. Ver js/blur.js.
+  function renderBlurs() {
+    const box = $("blurs");
+    const areas = state.status === "playing" ? (window.BLUR || {})[answer.mbid] || [] : [];
+    box.innerHTML = areas.map(([x, y, w, h]) => {
+      const pad = 1.5;
+      const l = Math.max(0, x - pad), t = Math.max(0, y - pad);
+      const r = Math.min(100, x + w + pad), b = Math.min(100, y + h + pad);
+      return `<div class="blur-box" style="left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%"></div>`;
+    }).join("");
+  }
+
   function renderTiles() {
+    renderBlurs();
     const n = revealedCount();
     const shown = new Set(revealOrder.slice(0, n));
     const tiles = $("tiles");

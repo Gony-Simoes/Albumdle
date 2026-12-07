@@ -42,3 +42,7 @@ Em **Settings → Pages**, escolha "Deploy from a branch", branch `main`, pasta 
 ## Ao publicar mudanças
 
 O GitHub Pages deixa o navegador guardar o CSS e o JS por alguns minutos. Para ninguém ficar com a versão velha, aumente o número `?v=` nos três links do `index.html` (`style.css`, `js/albums.js`, `js/game.js`) sempre que mudar algum desses arquivos.
+
+## Texto nas capas
+
+O arquivo `js/blur.js` guarda, para cada capa, as áreas que têm texto (em % da imagem). Durante a partida essas áreas ficam borradas; quando a partida acaba a capa aparece nítida. Ao adicionar um álbum novo com texto na capa, inclua uma entrada `"<mbid>": [[x, y, largura, altura]]`.
