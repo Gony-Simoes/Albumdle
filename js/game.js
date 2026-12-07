@@ -1,7 +1,8 @@
 (function () {
   "use strict";
 
-  const MAX_ATTEMPTS = 7;      // 6 revelações + a última tentativa com a capa inteira
+  const MAX_ATTEMPTS = 6;      // começa com 1 quadrado; a 6ª tentativa vê a capa inteira
+  const MAX_HINTS = 3;         // artista, tamanho do nome, primeiras letras
   const TILE_COUNT = 6;
   const EPOCH = new Date(2026, 11, 1); // dia #1 do Albumdle (1º de dezembro de 2026, horário local)
   const STORAGE_STATE = "albumdle:state";
@@ -128,12 +129,14 @@
     inf.reveal = shuffled([0, 1, 2, 3, 4, 5]);
     inf.round = (inf.round || 0) + 1;
     inf.guesses = [];
+    inf.hints = 0;
     inf.status = "playing";
   }
 
   function saveInfinite() {
     inf.guesses = state.guesses.map((i) => albumKey(ALBUMS[i]));
     inf.status = state.status;
+    inf.hints = state.hints;
     try { localStorage.setItem(STORAGE_INF, JSON.stringify(inf)); } catch (e) { /* ignora */ }
   }
 
@@ -142,7 +145,7 @@
       loadInfinite();
       answer = ALBUMS[albumIndex(inf.answer)];
       revealOrder = inf.reveal;
-      return { guesses: inf.guesses.map(albumIndex).filter((i) => i >= 0), status: inf.status };
+      return fixState({ guesses: inf.guesses.map(albumIndex).filter((i) => i >= 0), status: inf.status, hints: inf.hints || 0 });
     }
     answer = dailyAnswer;
     revealOrder = dailyReveal;
@@ -153,10 +156,16 @@
         const guesses = s.guesses
           .map((k) => ALBUMS.findIndex((a) => `${a.artist}|${a.title}` === k))
           .filter((i) => i >= 0);
-        return { guesses, status: s.status || "playing" };
+        return fixState({ guesses, status: s.status || "playing", hints: s.hints || 0 });
       }
     } catch (e) { /* ignora */ }
-    return { guesses: [], status: "playing" };
+    return { guesses: [], status: "playing", hints: 0 };
+  }
+
+  // Partida salva quando ainda eram 7 tentativas: com 6 ou mais palpites, acabou.
+  function fixState(st) {
+    if (st.status === "playing" && st.guesses.length >= MAX_ATTEMPTS) st.status = "lost";
+    return st;
   }
 
   function saveState() {
@@ -166,6 +175,7 @@
         date: dateKey(day),
         guesses: state.guesses.map((i) => `${ALBUMS[i].artist}|${ALBUMS[i].title}`),
         status: state.status,
+        hints: state.hints,
       }));
     } catch (e) { /* ignora */ }
   }
@@ -226,11 +236,11 @@
 
   // ---------- Renderização ----------
 
-  let state = { guesses: [], status: "playing" };
+  let state = { guesses: [], status: "playing", hints: 0 };
 
   function revealedCount() {
     if (state.status !== "playing") return TILE_COUNT;
-    return Math.min(state.guesses.length, TILE_COUNT);
+    return Math.min(state.guesses.length + 1, TILE_COUNT);
   }
 
   function renderTiles() {
@@ -304,7 +314,8 @@
     });
     const score = state.status === "won" ? state.guesses.length : "X";
     const title = mode === "infinito" ? "Albumdle ∞" : `Albumdle #${dayNumber}`;
-    return `${title} ${score}/${MAX_ATTEMPTS}\n${lines.join("\n")}\n${location.origin}${location.pathname}`;
+    const hints = state.hints ? ` 💡${state.hints}` : "";
+    return `${title} ${score}/${MAX_ATTEMPTS}${hints}\n${lines.join("\n")}\n${location.origin}${location.pathname}`;
   }
 
   function renderResult() {
@@ -346,6 +357,7 @@
     document.querySelectorAll(".mode-tab").forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
     renderTiles();
     renderAttempts();
+    renderHint();
     renderBoard();
     renderResult();
     renderForm();
@@ -365,12 +377,51 @@
     $("rows").prepend(renderRow(i, true));
     renderTiles();
     renderAttempts();
+    renderHint();
     renderResult();
     renderForm();
     msg("");
   }
 
   function msg(text) { $("form-msg").textContent = text; }
+
+  // ---------- Dica ----------
+  // 1ª: o artista. 2ª: o tamanho do nome do álbum (uma barra por letra).
+  // 3ª: a primeira letra de cada palavra.
+
+  function titleShape(title, showFirst) {
+    return title.split(" ").map((word) => {
+      let first = true;
+      const chars = [...word].map((c) => {
+        if (!/[\p{L}\p{N}]/u.test(c)) return `<span class="ch sym">${escapeHtml(c)}</span>`;
+        const show = showFirst && first;
+        first = false;
+        return `<span class="ch">${show ? escapeHtml(c.toUpperCase()) : ""}</span>`;
+      }).join("");
+      return `<span class="word">${chars}</span>`;
+    }).join("");
+  }
+
+  function renderHint() {
+    const btn = $("hint-btn");
+    const box = $("hint");
+    const over = state.status !== "playing";
+    btn.hidden = over;
+    btn.disabled = state.hints >= MAX_HINTS;
+    btn.textContent = state.hints >= MAX_HINTS ? "💡 Sem mais dicas" : `💡 Dica (${MAX_HINTS - state.hints})`;
+    const parts = [];
+    if (!over && state.hints >= 1) parts.push(`<div>Artista: <b>${escapeHtml(answer.artist)}</b></div>`);
+    if (!over && state.hints >= 2) parts.push(`<div class="shape" aria-label="Nome do álbum">${titleShape(answer.title, state.hints >= 3)}</div>`);
+    box.innerHTML = parts.join("");
+    box.hidden = !parts.length;
+  }
+
+  $("hint-btn").onclick = () => {
+    if (state.status !== "playing" || state.hints >= MAX_HINTS) return;
+    state.hints++;
+    saveState();
+    renderHint();
+  };
 
   // ---------- Autocomplete ----------
 

@@ -2,7 +2,9 @@
 
 Adivinhe o álbum do dia pela capa.
 
-A capa começa escondida por 6 quadrados pretos. A cada palpite errado, um quadrado é revelado. São 7 tentativas: na 7ª você vê a capa inteira.
+A capa é dividida em 6 quadrados e começa com um deles à mostra. A cada palpite errado, mais um quadrado é revelado. São 6 tentativas: na 6ª você vê a capa inteira.
+
+O botão **💡 Dica** ajuda em até 3 passos: mostra o artista, depois o tamanho do nome do álbum (uma barra por letra) e depois a primeira letra de cada palavra.
 
 Cada palpite mostra 4 dicas comparadas com o álbum certo:
 
